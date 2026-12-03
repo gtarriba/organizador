@@ -17,6 +17,17 @@ python3 organizar.py ~/Downloads --aplicar
 python3 organizar.py ~/Downloads --deshacer
 ```
 
+### Organizar por fecha
+
+Con `--por-fecha`, en vez de agrupar por tipo agrupa por el año y mes en que
+se modificó cada archivo (`2025-03/`, `2026-12/`…). Se combina con la
+simulación y con `--aplicar`, y se deshace igual:
+
+```bash
+python3 organizar.py ~/Downloads --por-fecha            # simulación
+python3 organizar.py ~/Downloads --por-fecha --aplicar
+```
+
 ## Qué hace (y qué no)
 
 - Solo mueve archivos del primer nivel; no entra en subcarpetas ni mueve carpetas.

@@ -78,6 +78,15 @@
     <div class="cat"><b>Otros</b><span>todo lo demás</span></div>
   </div>
 
+  <h2>O por fecha</h2>
+  <p>Con <code>--por-fecha</code> agrupa por el año y mes en que se modificó cada archivo, en vez de por tipo.
+    También simula primero y también se puede deshacer.</p>
+<pre><span class="c">$ python3 organizar.py ~/Downloads --por-fecha</span>
+  informe.docx  →  2024-11/informe.docx
+  factura.pdf   →  2025-03/factura.pdf
+  foto.jpg      →  2025-03/foto.jpg
+  cancion.mp3   →  2026-12/cancion.mp3</pre>
+
   <h2>Pensado para no romper nada</h2>
   <ul class="safe">
     <li>Por defecto solo <b>simula</b>: hay que pedir <code>--aplicar</code> expresamente.</li>

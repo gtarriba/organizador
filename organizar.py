@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Organiza los archivos de una carpeta en subcarpetas según su tipo.
+"""Organiza los archivos de una carpeta en subcarpetas según su tipo
+(o, con --por-fecha, según el año y mes en que se modificaron).
 
 Por defecto solo SIMULA (muestra qué haría). Usa --aplicar para mover
 de verdad y --deshacer para revertir la última organización.
@@ -34,6 +35,11 @@ def categoria_de(archivo: Path) -> str:
         if ext in extensiones:
             return nombre
     return OTROS
+
+
+def mes_de(archivo: Path) -> str:
+    """Año y mes de la última modificación del archivo, p. ej. '2026-12'."""
+    return datetime.fromtimestamp(archivo.stat().st_mtime).strftime("%Y-%m")
 
 
 def destino_libre(destino: Path) -> Path:
@@ -73,12 +79,16 @@ def escribir_log(carpeta: Path, ejecuciones: list) -> None:
         log.unlink()
 
 
-def organizar(carpeta: Path, aplicar: bool = False) -> list[tuple[str, str]]:
-    """Clasifica los archivos. Devuelve la lista de (origen, destino) relativos a la carpeta."""
+def organizar(carpeta: Path, aplicar: bool = False, por_fecha: bool = False) -> list[tuple[str, str]]:
+    """Clasifica los archivos por tipo (o por año-mes si por_fecha).
+
+    Devuelve la lista de (origen, destino) relativos a la carpeta.
+    """
+    clasificar = mes_de if por_fecha else categoria_de
     movimientos = []
     carpetas_creadas = []
     for archivo in archivos_a_organizar(carpeta):
-        subcarpeta = carpeta / categoria_de(archivo)
+        subcarpeta = carpeta / clasificar(archivo)
         if aplicar:
             if not subcarpeta.exists():
                 subcarpeta.mkdir()
@@ -133,7 +143,11 @@ def main(argv=None) -> int:
     grupo = parser.add_mutually_exclusive_group()
     grupo.add_argument("--aplicar", action="store_true", help="mover los archivos de verdad")
     grupo.add_argument("--deshacer", action="store_true", help="revertir la última organización")
+    parser.add_argument("--por-fecha", action="store_true",
+                        help="agrupar por año-mes de modificación (2026-12/) en vez de por tipo")
     args = parser.parse_args(argv)
+    if args.deshacer and args.por_fecha:
+        parser.error("--por-fecha no se combina con --deshacer (deshacer siempre revierte la última ejecución)")
 
     carpeta = args.carpeta.expanduser().resolve()
     if not carpeta.is_dir():
@@ -149,7 +163,7 @@ def main(argv=None) -> int:
         print(f"\n{len(restaurados)} archivo(s) restaurado(s).")
         return 0
 
-    movimientos = organizar(carpeta, aplicar=args.aplicar)
+    movimientos = organizar(carpeta, aplicar=args.aplicar, por_fecha=args.por_fecha)
     if not movimientos:
         print("No hay archivos que organizar.")
         return 0

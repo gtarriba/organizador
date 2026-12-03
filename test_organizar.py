@@ -1,5 +1,7 @@
+import os
 import tempfile
 import unittest
+from datetime import datetime
 from pathlib import Path
 
 import organizar as org
@@ -96,6 +98,44 @@ class TestOrganizador(unittest.TestCase):
 
     def test_deshacer_sin_registro(self):
         self.assertEqual(org.deshacer(self.dir), [])
+
+    def fechar(self, nombre: str, fecha: str) -> None:
+        """Cambia la fecha de modificación de un archivo ('2025-03-15')."""
+        ts = datetime.fromisoformat(fecha + "T12:00:00").timestamp()
+        os.utime(self.dir / nombre, (ts, ts))
+
+    def test_por_fecha_agrupa_por_mes(self):
+        crear(self.dir, "a.pdf", "b.png", "c.mp3")
+        self.fechar("a.pdf", "2025-03-15")
+        self.fechar("b.png", "2025-03-01")
+        self.fechar("c.mp3", "2026-12-02")
+        org.organizar(self.dir, aplicar=True, por_fecha=True)
+        self.assertEqual(contenido(self.dir), {
+            "2025-03/a.pdf", "2025-03/b.png", "2026-12/c.mp3",
+        })
+
+    def test_por_fecha_conserva_la_fecha_y_se_deshace(self):
+        crear(self.dir, "a.pdf", "b.png")
+        self.fechar("a.pdf", "2024-07-10")
+        self.fechar("b.png", "2025-01-20")
+        antes = contenido(self.dir)
+        org.organizar(self.dir, aplicar=True, por_fecha=True)
+        mtime = (self.dir / "2024-07" / "a.pdf").stat().st_mtime
+        self.assertEqual(datetime.fromtimestamp(mtime).strftime("%Y-%m-%d"), "2024-07-10")
+        org.deshacer(self.dir)
+        self.assertEqual(contenido(self.dir), antes)
+        self.assertFalse((self.dir / "2024-07").exists())
+
+    def test_por_fecha_simulacion_no_mueve_nada(self):
+        crear(self.dir, "a.pdf")
+        antes = contenido(self.dir)
+        movs = org.organizar(self.dir, aplicar=False, por_fecha=True)
+        self.assertEqual(len(movs), 1)
+        self.assertEqual(contenido(self.dir), antes)
+
+    def test_por_fecha_con_deshacer_es_error(self):
+        with self.assertRaises(SystemExit):
+            org.main([str(self.dir), "--deshacer", "--por-fecha"])
 
 
 if __name__ == "__main__":

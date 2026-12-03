@@ -14,13 +14,16 @@ python3 -m unittest test_organizar.TestOrganizador.test_deshacer_restaura_todo  
 python3 organizar.py demo              # simulación (por defecto, no mueve nada)
 python3 organizar.py demo --aplicar    # mover de verdad
 python3 organizar.py demo --deshacer   # revertir la última ejecución
+python3 organizar.py demo --por-fecha  # agrupar por año-mes (combinable con --aplicar)
+touch -d 2025-03-15 demo/x.pdf         # fijar la fecha de un archivo de prueba
 ```
 
 No hay pytest instalado; los tests usan `unittest` y carpetas de `tempfile`. `demo/` es una carpeta de prueba desechable (ignorada por git): recréala con `touch` cuando haga falta. **No ejecutes nunca `--aplicar` sobre `~/Downloads` real** sin que el usuario lo pida.
 
 ## Arquitectura (`organizar.py`)
 
-- `CATEGORIAS` (nombre de subcarpeta → extensiones en minúsculas) decide la clasificación; lo que no encaja va a `Otros`. Para añadir un tipo, edita solo ese diccionario.
+- `organizar()` usa una función clasificadora `archivo → nombre de subcarpeta`: `categoria_de` (por tipo, por defecto) o `mes_de` (`--por-fecha`, `AAAA-MM` según `st_mtime`). Un nuevo modo de organizar = una nueva función de este tipo; el resto (conflictos, registro, deshacer) ya funciona igual. Las subcarpetas deben ser de un solo nivel, porque `deshacer` solo borra `carpetas_creadas` directas.
+- `CATEGORIAS` (nombre de subcarpeta → extensiones en minúsculas) decide la clasificación por tipo; lo que no encaja va a `Otros`. Para añadir un tipo, edita solo ese diccionario.
 - `archivos_a_organizar` filtra: solo archivos del primer nivel, sin ocultos, sin symlinks y sin descargas en curso (`EN_CURSO`: `.part`, `.crdownload`…).
 - `destino_libre` garantiza que nunca se sobrescribe (`foto.jpg` → `foto (1).jpg`); se usa tanto al organizar como al deshacer.
 - **Registro para deshacer:** `.organizador-log.json` dentro de la carpeta organizada es una *lista de ejecuciones* (pila). Cada `--aplicar` añade `{fecha, movimientos[{origen, destino}], carpetas_creadas}` con rutas relativas a la carpeta; cada `--deshacer` saca la última, revierte en orden inverso y borra solo las carpetas que esa ejecución creó y que han quedado vacías. Si la pila queda vacía, se borra el archivo. Cualquier cambio en `organizar()` que mueva archivos debe mantener este formato o `deshacer()` dejará de funcionar.
