@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organizador de descargas</title>
+<style>
+  :root {
+    --bg: #f7f6f2; --fg: #1d1d1b; --muted: #6b6a64; --card: #ffffff;
+    --line: #e4e2da; --accent: #2f6f5e; --code: #1d1d1b; --code-fg: #f0efe9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161615; --fg: #ecebe6; --muted: #9c9a92; --card: #1f1f1d;
+            --line: #2f2e2b; --accent: #6fbfa6; --code: #0e0e0d; --code-fg: #ecebe6; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 64px 24px 80px; }
+  h1 { font-size: 2.4rem; line-height: 1.15; margin: 0 0 12px; letter-spacing: -0.02em; }
+  h2 { font-size: 1.3rem; margin: 48px 0 12px; }
+  .lead { font-size: 1.15rem; color: var(--muted); margin: 0 0 32px; }
+  pre { background: var(--code); color: var(--code-fg); padding: 16px 20px; border-radius: 10px;
+        overflow-x: auto; font: 14px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.92em; }
+  p code, li code { background: var(--line); padding: 1px 6px; border-radius: 4px; }
+  .c { color: #8f8e86; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .cat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .cat b { display: block; margin-bottom: 4px; }
+  .cat span { color: var(--muted); font-size: 0.85rem; }
+  .steps { display: grid; gap: 12px; counter-reset: paso; padding: 0; list-style: none; }
+  .steps li { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+              padding: 16px 18px 16px 56px; position: relative; counter-increment: paso; }
+  .steps li::before { content: counter(paso); position: absolute; left: 18px; top: 16px;
+                      width: 26px; height: 26px; border-radius: 50%; background: var(--accent);
+                      color: var(--bg); font-weight: 600; font-size: 0.85rem;
+                      display: grid; place-items: center; }
+  ul.safe { padding-left: 20px; }
+  ul.safe li { margin: 6px 0; }
+  a { color: var(--accent); }
+  footer { margin-top: 64px; color: var(--muted); font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Organizador de descargas</h1>
+  <p class="lead">Un script de Python que pone orden en tu carpeta de descargas: cada archivo a su
+    subcarpeta según su tipo. Primero te enseña lo que hará, y si no te gusta, lo deshace.</p>
+
+  <h2>Cómo se usa</h2>
+  <ol class="steps">
+    <li><b>Simula.</b> Muestra qué movería, sin tocar nada.
+      <pre>python3 organizar.py ~/Downloads</pre></li>
+    <li><b>Aplica.</b> Mueve los archivos de verdad.
+      <pre>python3 organizar.py ~/Downloads --aplicar</pre></li>
+    <li><b>Deshaz</b> si algo no te convence. Devuelve todo a su sitio.
+      <pre>python3 organizar.py ~/Downloads --deshacer</pre></li>
+  </ol>
+
+  <h2>Así se ve</h2>
+<pre><span class="c">$ python3 organizar.py ~/Downloads</span>
+  factura.pdf     →  Documentos/factura.pdf
+  vacaciones.jpg  →  Imágenes/vacaciones.jpg
+  cancion.mp3     →  Audio/cancion.mp3
+  discord.deb     →  Instaladores/discord.deb
+
+(Simulación: no se ha movido nada. Usa --aplicar para hacerlo de verdad.)</pre>
+
+  <h2>Categorías</h2>
+  <div class="grid">
+    <div class="cat"><b>Imágenes</b><span>jpg, png, gif, webp, svg, heic…</span></div>
+    <div class="cat"><b>Documentos</b><span>pdf, docx, odt, txt, xlsx, pptx, csv…</span></div>
+    <div class="cat"><b>Audio</b><span>mp3, wav, flac, ogg, m4a…</span></div>
+    <div class="cat"><b>Video</b><span>mp4, mkv, mov, webm…</span></div>
+    <div class="cat"><b>Comprimidos</b><span>zip, rar, 7z, tar, gz…</span></div>
+    <div class="cat"><b>Instaladores</b><span>deb, rpm, AppImage, iso…</span></div>
+    <div class="cat"><b>Otros</b><span>todo lo demás</span></div>
+  </div>
+
+  <h2>Pensado para no romper nada</h2>
+  <ul class="safe">
+    <li>Por defecto solo <b>simula</b>: hay que pedir <code>--aplicar</code> expresamente.</li>
+    <li><b>Nunca sobrescribe</b>: si ya existe <code>foto.jpg</code>, guarda <code>foto (1).jpg</code>.</li>
+    <li>No toca <b>descargas a medias</b> (<code>.part</code>, <code>.crdownload</code>), archivos ocultos ni subcarpetas.</li>
+    <li>Guarda un <b>registro</b> de cada movimiento para poder deshacerlo.</li>
+    <li>Sin dependencias: solo Python 3.</li>
+  </ul>
+
+  <h2>Código</h2>
+  <p>En GitHub: <a href="https://github.com/gtarriba/organizador">github.com/gtarriba/organizador</a></p>
+
+  <footer>Hecho con Claude Code como actividad de aprendizaje.</footer>
+</main>
+</body>
+</html>
