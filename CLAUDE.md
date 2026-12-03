@@ -32,8 +32,9 @@ No hay pytest instalado; los tests usan `unittest` y carpetas de `tempfile`. `de
 ## Publicación
 
 - GitHub: `github.com/gtarriba/organizador` (público, rama `main`). Commits con el email privado de GitHub ya configurado en git.
-- Vercel: solo se despliega `web/` (proyecto `organizador`, enlazado en `web/.vercel/`). URL de producción: https://organizador-henna.vercel.app
+- Vercel: proyecto `organizador`, conectado al repo de GitHub con **Root Directory = `web`**. Cada push a `main` despliega producción automáticamente: no hace falta desplegar a mano. URL: https://organizador-henna.vercel.app
+  Despliegue manual (solo si hace falta), **desde la raíz del repo** (el enlace está en `.vercel/` de la raíz; desplegar desde `web/` rompería la ruta):
   ```bash
-  cd web && ~/.npm-global/bin/vercel deploy --prod --yes
+  ~/.npm-global/bin/vercel deploy --prod --yes
   ```
-  La CLI de Vercel está en `~/.npm-global/bin/` (puede no estar en el `PATH`). `web/index.html` es una página única sin build; si cambian categorías u opciones del script, actualízala también, igual que el `README.md`.
+  La CLI de Vercel está en `~/.npm-global/bin/` (puede no estar en el `PATH`). Tras desplegar, comprueba con `curl` que la URL de producción da 200: si Root Directory volviera a ser `.`, da 404. `web/index.html` es una página única sin build; si cambian categorías u opciones del script, actualízala también, igual que el `README.md`.
